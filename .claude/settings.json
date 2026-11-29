@@ -1,1 +1,15 @@
-{"permissions":{"deny":["Read(./node_modules/**)","Read(./dist/**)","Read(./build/**)","Read(./coverage/**)","Read(./storybook-static/**)","Read(./package-lock.json)","Read(./pnpm-lock.yaml)","Read(./yarn.lock)","Read(./Cargo.lock)"]}}
+{
+  "permissions": {
+    "deny": [
+      "Read(./node_modules/**)",
+      "Read(./dist/**)",
+      "Read(./build/**)",
+      "Read(./coverage/**)",
+      "Read(./storybook-static/**)",
+      "Read(./package-lock.json)",
+      "Read(./pnpm-lock.yaml)",
+      "Read(./yarn.lock)",
+      "Read(./Cargo.lock)"
+    ]
+  }
+}
