@@ -7,9 +7,11 @@ Published React UI primitives library (headless, reusable interaction primitives
 Mandatory: read `ARCHITECTURE_RULES.md` (465 lines, on demand) before any code change; it defines the public surface and layering.
 
 ## Stack
+
 - React 19 (peer dep), TypeScript 7, Vite 8 (lib build), Vitest 5 + Testing Library, Storybook 10, oxlint, Prettier, pnpm 10 (Node ^20.19 / 22.13 / >=24, `.nvmrc`).
 
 ## Commands
+
 - Install: `pnpm install`
 - Build: `pnpm build 2>&1 | tail -40` (tsc + vite build); check output: `pnpm dist:check`
 - Typecheck: `pnpm typecheck`
@@ -19,6 +21,7 @@ Mandatory: read `ARCHITECTURE_RULES.md` (465 lines, on demand) before any code c
 - Storybook: `pnpm storybook` (port 6006)
 
 ## Structure
+
 - `src/components/{atoms,molecules,organisms}` - atomic-design components; `src/hooks`, `src/utils`, `src/styles`.
 - `src/main.ts` - library entry (the public exports); `src/components/index.ts` re-exports.
 - `tests/` - Vitest tests mirroring `src/`, setup in `tests/setup.ts`.
@@ -26,6 +29,7 @@ Mandatory: read `ARCHITECTURE_RULES.md` (465 lines, on demand) before any code c
 - `scripts/` - `check-dist.mjs`; `changelog.md` - release notes (lowercase name).
 
 ## Conventions
+
 - Package exports: `.` (`dist/ui.js|cjs|d.ts`), `./styles.css`, `./theme.css`. Only low-level primitives + types are public; React/React DOM stay peer deps.
 - `dist/` is untracked build output. Consumers install from npm; no `link:` deps.
 - Release: start from up-to-date `main` (`git fetch origin; git checkout main; git pull --ff-only origin main`); never from a feature/release branch or stale `main`.
@@ -35,4 +39,5 @@ Mandatory: read `ARCHITECTURE_RULES.md` (465 lines, on demand) before any code c
 - After finishing: `git checkout main`, `git fetch -p`, `git pull --ff-only`, build, delete `node_modules`/junk (do not delete versioned files).
 
 ## Don't read
+
 - `node_modules/`, `dist/`, `coverage/`, `storybook-static/`, `pnpm-lock.yaml`.
