@@ -71,7 +71,7 @@
   --sito-ui-size-toast-max-width: 28rem;
   --sito-ui-toast-accent-width: calc(var(--sito-ui-border-width-thin) * 4);
 
-  --sito-ui-radius-pill: 1.5rem;
+  --sito-ui-radius-pill: var(--radius-lg, 0.5rem);
   --sito-ui-radius-round: 100%;
   --sito-ui-radius-dialog: 1rem;
   --sito-ui-radius-context-menu: 0.5rem;
