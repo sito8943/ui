@@ -213,6 +213,15 @@ are `16px`, `20px`, and `24px`. Override a specific token
 (`--sito-ui-size-icon-button-icon-sm`, `-md`, or `-lg`) for theme-wide changes,
 or use `iconSize` / `--sito-ui-icon-button-icon-size` for one button.
 
+### Button shape
+
+Buttons use a soft square radius: `--sito-ui-radius-pill` defaults to
+`var(--radius-lg, 0.5rem)` (it was `1.5rem`, a pill) and applies to `Button` and
+to `IconButton` when it has content. The token keeps its name for
+compatibility; set it at `:root` (for example `1.5rem`) to restore pills.
+Icon-only `IconButton` is a square (width = height) and stays a circle through
+`--sito-ui-radius-round` (`100%`).
+
 ## Tooltip
 
 Wrap a single trigger to show its visible label on pointer hover or keyboard
