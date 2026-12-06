@@ -23,9 +23,11 @@ const polymorphicTypeExamples: DialogActionsProps[] = [
   },
 ];
 
-void polymorphicTypeExamples;
-
 describe("DialogActions", () => {
+  it("accepts polymorphic primary and cancel props", () => {
+    expect(polymorphicTypeExamples).toHaveLength(3);
+  });
+
   it("renders primary, extra, and cancel actions with stable button behavior", async () => {
     const user = userEvent.setup();
     const handleCancel = vi.fn();
