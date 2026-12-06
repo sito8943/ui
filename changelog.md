@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.0 - 2026-12-06
+
+### Changed
+
+- Buttons are no longer pill-shaped: `--sito-ui-radius-pill` now defaults to
+  `var(--radius-lg, 0.5rem)` (soft square) instead of `1.5rem`. It applies to
+  `Button` and to `IconButton` with content. The token name is unchanged; set
+  it at `:root` (for example `1.5rem`) to restore the previous look
+  (32d3b2e).
+- Icon-only `IconButton` stays circular (width = height) through
+  `--sito-ui-radius-round`; `Spinner` is unchanged. `--sito-ui-radius-dialog`
+  is unchanged (32d3b2e).
+
 ## 0.12.0 - 2026-11-12
 
 ### Added
