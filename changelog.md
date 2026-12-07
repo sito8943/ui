@@ -12,6 +12,15 @@
   top dialog returns focus to the control that opened it, inside the dialog
   below. New `StackedConfirm` story (#80, d49eb4a).
 
+### Fixed
+
+- `Tooltip` opens on focus only when that focus came from keyboard navigation
+  (Tab, Shift+Tab, arrows, Home, End). It no longer opens when a clicked
+  trigger keeps focus and a key is pressed, or when an app restores focus with
+  `el.focus()` after Escape or a shortcut. The open state is now the
+  `data-keyboard-focus` attribute on `.sito-ui-tooltip` instead of
+  `:has(:focus-visible)`; clicking the trigger closes it (#85, 69e2c5a).
+
 ## 0.13.0 - 2026-12-06
 
 ### Changed

@@ -1,7 +1,18 @@
-import { useCallback, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from "react";
 
 import { classNames } from "@/utils";
 import type { TooltipProps } from "./types";
+import {
+  installFocusNavigationTracking,
+  isFocusFromKeyboardNavigation,
+} from "./utils";
 
 export function Tooltip({
   label,
@@ -12,6 +23,7 @@ export function Tooltip({
   className,
 }: TooltipProps) {
   const [dismissed, setDismissed] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [actualSide, setActualSide] = useState(side);
   const rootRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
@@ -58,6 +70,20 @@ export function Tooltip({
     root.style.setProperty("--sito-ui-tooltip-shift-x", `${shift}px`);
   }, [side]);
 
+  useEffect(installFocusNavigationTracking, []);
+
+  const handleFocus = () => {
+    if (!isFocusFromKeyboardNavigation()) return;
+    setKeyboardFocus(true);
+    keepInViewport();
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLSpanElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    setKeyboardFocus(false);
+    setDismissed(false);
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key !== "Escape") return;
     setDismissed(true);
@@ -70,15 +96,13 @@ export function Tooltip({
       data-side={actualSide}
       data-align={align}
       data-dismissed={dismissed || undefined}
+      data-keyboard-focus={keyboardFocus || undefined}
       onKeyDown={handleKeyDown}
       onPointerEnter={keepInViewport}
-      onFocusCapture={keepInViewport}
+      onFocusCapture={handleFocus}
+      onPointerDown={() => setKeyboardFocus(false)}
       onPointerLeave={() => setDismissed(false)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setDismissed(false);
-        }
-      }}
+      onBlur={handleBlur}
     >
       {children}
       <span

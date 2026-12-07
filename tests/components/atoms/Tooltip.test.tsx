@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -77,6 +77,88 @@ describe("Tooltip", () => {
       "data-dismissed",
       "true",
     );
+  });
+
+  it("opens on focus reached with Tab", async () => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip label="Next slide">
+        <IconButton aria-label="Next slide" icon=">" />
+      </Tooltip>,
+    );
+
+    await user.tab();
+
+    expect(screen.getByRole("button").parentElement).toHaveAttribute(
+      "data-keyboard-focus",
+      "true",
+    );
+  });
+
+  it("opens on focus moved by an arrow key (roving focus)", () => {
+    render(
+      <Tooltip label="Next slide">
+        <IconButton aria-label="Next slide" icon=">" />
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button");
+
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    act(() => button.focus());
+    fireEvent.keyUp(document.body, { key: "ArrowRight" });
+
+    expect(button.parentElement).toHaveAttribute("data-keyboard-focus", "true");
+  });
+
+  it("stays closed when a clicked trigger keeps focus and a key is pressed", async () => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip label="Toggle panel">
+        <Button>Panel</Button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button");
+
+    await user.click(button);
+    await user.keyboard("{Shift}{ArrowDown}");
+
+    expect(button).toHaveFocus();
+    expect(button.parentElement).not.toHaveAttribute("data-keyboard-focus");
+  });
+
+  it("stays closed when focus is restored programmatically after Escape", () => {
+    render(
+      <Tooltip label="Open menu">
+        <Button>Menu</Button>
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button");
+
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    act(() => button.focus());
+    fireEvent.keyUp(document.body, { key: "Escape" });
+
+    expect(button.parentElement).not.toHaveAttribute("data-keyboard-focus");
+  });
+
+  it("closes when the keyboard-focused trigger is clicked or blurred", async () => {
+    const user = userEvent.setup();
+    render(
+      <Tooltip label="Next slide">
+        <IconButton aria-label="Next slide" icon=">" />
+      </Tooltip>,
+    );
+    const button = screen.getByRole("button");
+
+    await user.tab();
+    await user.click(button);
+    expect(button.parentElement).not.toHaveAttribute("data-keyboard-focus");
+
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(button).not.toHaveFocus();
+    expect(button.parentElement).not.toHaveAttribute("data-keyboard-focus");
   });
 
   it("wraps disabled triggers so their tooltip can receive pointer hover", () => {
