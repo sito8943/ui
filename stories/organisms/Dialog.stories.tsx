@@ -103,6 +103,76 @@ const ScrollingDialogDemo = () => {
   );
 };
 
+const StackedConfirmDemo = () => {
+  const share = useDialog(false);
+  const confirm = useDialog(false);
+  const [people, setPeople] = useState(["Ana", "Luis", "Marta"]);
+  const [pendingPerson, setPendingPerson] = useState<string | null>(null);
+
+  const askToRemove = (person: string) => {
+    setPendingPerson(person);
+    confirm.handleOpen();
+  };
+
+  const removePending = () => {
+    setPeople((current) =>
+      current.filter((person) => person !== pendingPerson),
+    );
+    confirm.handleClose();
+  };
+
+  return (
+    <div style={{ padding: 24 }}>
+      <Button variant="submit" color="primary" onClick={share.handleOpen}>
+        Share
+      </Button>
+      <Dialog
+        title="Share"
+        open={share.open}
+        onClose={share.handleClose}
+        closeOnBackdropClick
+      >
+        <div style={{ display: "grid", gap: 12, padding: "0 24px 24px" }}>
+          {people.map((person) => (
+            <div
+              key={person}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <span>{person}</span>
+              <Button color="error" onClick={() => askToRemove(person)}>
+                Remove
+              </Button>
+            </div>
+          ))}
+        </div>
+        <Dialog
+          title={`Remove ${pendingPerson ?? ""}?`}
+          open={confirm.open}
+          onClose={confirm.handleClose}
+          closeOnBackdropClick
+          initialFocus="submit"
+        >
+          <div style={{ display: "grid", gap: 16, padding: "0 24px 24px" }}>
+            <p style={{ margin: 0 }}>They lose access to this deck.</p>
+            <DialogActions
+              primaryText="Remove"
+              cancelText="Cancel"
+              onPrimaryClick={removePending}
+              onCancel={confirm.handleClose}
+              primaryType="submit"
+            />
+          </div>
+        </Dialog>
+      </Dialog>
+    </div>
+  );
+};
+
 const meta = {
   title: "Organisms/Dialog",
   component: Dialog,
@@ -126,4 +196,8 @@ export const ExitTransition: Story = {
 
 export const Scrolling: Story = {
   render: () => <ScrollingDialogDemo />,
+};
+
+export const StackedConfirm: Story = {
+  render: () => <StackedConfirmDemo />,
 };

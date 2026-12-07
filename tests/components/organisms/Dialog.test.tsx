@@ -1,8 +1,48 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Dialog } from "@/main";
+
+const StackedDialogs = () => {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  return (
+    <Dialog
+      dialogId="share-dialog"
+      title="Share"
+      open
+      onClose={vi.fn()}
+      closeOnBackdropClick
+    >
+      <button type="button" onClick={() => setConfirmOpen(true)}>
+        Remove person
+      </button>
+      <Dialog
+        dialogId="confirm-dialog"
+        title="Remove person?"
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        closeOnBackdropClick
+        exitDurationMs={0}
+      >
+        <button type="button">Cancel</button>
+        <button type="button">Remove</button>
+      </Dialog>
+    </Dialog>
+  );
+};
+
+const getBackdropById = (dialogId: string) => {
+  const backdrop = document.querySelector<HTMLElement>(`#backdrop-${dialogId}`);
+
+  if (!backdrop) {
+    throw new Error(`Expected backdrop for ${dialogId} to render.`);
+  }
+
+  return backdrop;
+};
 
 const getDialogBackdrop = () => {
   const backdrop = document.querySelector<HTMLElement>(
@@ -398,5 +438,85 @@ describe("Dialog", () => {
     expect(
       screen.queryByRole("dialog", { name: "Profile" }),
     ).not.toBeInTheDocument();
+  });
+
+  describe("stacked dialogs", () => {
+    it("shows a dialog opened from another above it, keeping the lower one mounted", async () => {
+      const user = userEvent.setup();
+      render(<StackedDialogs />);
+
+      await user.click(screen.getByRole("button", { name: "Remove person" }));
+
+      const shareBackdrop = getBackdropById("share-dialog");
+      const confirmBackdrop = getBackdropById("confirm-dialog");
+
+      expect(screen.getByText("Share")).toBeInTheDocument();
+      expect(shareBackdrop).toHaveAttribute("inert");
+      expect(shareBackdrop).toHaveAttribute("data-covered", "true");
+      expect(
+        shareBackdrop.style.getPropertyValue("--sito-ui-dialog-layer"),
+      ).toBe("0");
+      expect(confirmBackdrop).not.toHaveAttribute("inert");
+      expect(
+        confirmBackdrop.style.getPropertyValue("--sito-ui-dialog-layer"),
+      ).toBe("1");
+    });
+
+    it("closes only the top dialog on Escape and on its backdrop", async () => {
+      const user = userEvent.setup();
+      render(<StackedDialogs />);
+      const opener = screen.getByRole("button", { name: "Remove person" });
+
+      await user.click(opener);
+      await user.keyboard("{Escape}");
+
+      expect(
+        screen.queryByRole("dialog", { name: "Remove person?" }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "Share" })).toBeInTheDocument();
+
+      await user.click(opener);
+      await user.click(getBackdropById("confirm-dialog"));
+
+      expect(
+        screen.queryByRole("dialog", { name: "Remove person?" }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole("dialog", { name: "Share" })).toBeInTheDocument();
+    });
+
+    it("keeps Tab inside the top dialog", async () => {
+      const user = userEvent.setup();
+      render(<StackedDialogs />);
+
+      await user.click(screen.getByRole("button", { name: "Remove person" }));
+
+      const confirmDialog = screen.getByRole("dialog", {
+        name: "Remove person?",
+      });
+      for (let step = 0; step < 6; step += 1) {
+        await user.tab();
+        expect(confirmDialog.contains(document.activeElement)).toBe(true);
+      }
+      for (let step = 0; step < 6; step += 1) {
+        await user.tab({ shift: true });
+        expect(confirmDialog.contains(document.activeElement)).toBe(true);
+      }
+    });
+
+    it("returns focus to the opener inside the lower dialog on close", async () => {
+      const user = userEvent.setup();
+      render(<StackedDialogs />);
+      const opener = screen.getByRole("button", { name: "Remove person" });
+
+      await user.click(opener);
+      await user.click(
+        within(
+          screen.getByRole("dialog", { name: "Remove person?" }),
+        ).getByRole("button", { name: "Close dialog" }),
+      );
+
+      await waitFor(() => expect(opener).toHaveFocus());
+      expect(getBackdropById("share-dialog")).not.toHaveAttribute("inert");
+    });
   });
 });

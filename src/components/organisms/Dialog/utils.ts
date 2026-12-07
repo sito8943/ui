@@ -2,7 +2,14 @@ import { focusableSelector } from "./constants";
 
 let lockCount = 0;
 let previousOverflow: string | null = null;
-const dialogStack: symbol[] = [];
+let dialogStack: readonly symbol[] = [];
+const emptyDialogStack: readonly symbol[] = [];
+const dialogStackListeners = new Set<() => void>();
+
+const setDialogStack = (nextDialogStack: readonly symbol[]) => {
+  dialogStack = nextDialogStack;
+  dialogStackListeners.forEach((listener) => listener());
+};
 
 const hasBody = () => typeof document !== "undefined" && !!document.body;
 
@@ -62,10 +69,10 @@ export const getActiveElement = (): HTMLElement | null => {
  * @param dialogStackId Stable internal identifier for the dialog instance.
  */
 export const registerDialog = (dialogStackId: symbol) => {
-  const existingIndex = dialogStack.indexOf(dialogStackId);
-  if (existingIndex >= 0) dialogStack.splice(existingIndex, 1);
-
-  dialogStack.push(dialogStackId);
+  setDialogStack([
+    ...dialogStack.filter((stackId) => stackId !== dialogStackId),
+    dialogStackId,
+  ]);
 };
 
 /**
@@ -73,8 +80,9 @@ export const registerDialog = (dialogStackId: symbol) => {
  * @param dialogStackId Stable internal identifier for the dialog instance.
  */
 export const unregisterDialog = (dialogStackId: symbol) => {
-  const dialogIndex = dialogStack.indexOf(dialogStackId);
-  if (dialogIndex >= 0) dialogStack.splice(dialogIndex, 1);
+  if (!dialogStack.includes(dialogStackId)) return;
+
+  setDialogStack(dialogStack.filter((stackId) => stackId !== dialogStackId));
 };
 
 /**
@@ -84,3 +92,72 @@ export const unregisterDialog = (dialogStackId: symbol) => {
  */
 export const isTopmostDialog = (dialogStackId: symbol) =>
   dialogStack[dialogStack.length - 1] === dialogStackId;
+
+/**
+ * Subscribes to dialog stack changes (for `useSyncExternalStore`).
+ * @param listener Called after every stack change.
+ * @returns Unsubscribe function.
+ */
+export const subscribeDialogStack = (listener: () => void) => {
+  dialogStackListeners.add(listener);
+  return () => {
+    dialogStackListeners.delete(listener);
+  };
+};
+
+/**
+ * Gets the open dialogs in opening order, bottom first.
+ * @returns Immutable snapshot of the dialog stack.
+ */
+export const getDialogStack = () => dialogStack;
+
+/**
+ * Gets the dialog stack during server rendering, where no dialog is open.
+ * @returns An empty stack.
+ */
+export const getServerDialogStack = () => emptyDialogStack;
+
+/**
+ * Gets the layer of a dialog: its stack index while open; while it closes,
+ * above every open dialog so its exit animation stays on top.
+ * @param stack Current dialog stack snapshot.
+ * @param dialogStackId Stable internal identifier for the dialog instance.
+ * @returns Zero-based layer used to raise the dialog z-index.
+ */
+export const getDialogLayer = (
+  stack: readonly symbol[],
+  dialogStackId: symbol,
+) => {
+  const stackIndex = stack.indexOf(dialogStackId);
+  return stackIndex >= 0 ? stackIndex : stack.length;
+};
+
+/**
+ * Checks whether a dialog sits below another open dialog.
+ * @param stack Current dialog stack snapshot.
+ * @param dialogStackId Stable internal identifier for the dialog instance.
+ * @returns Whether a dialog opened later is still open above it.
+ */
+export const isDialogCovered = (
+  stack: readonly symbol[],
+  dialogStackId: symbol,
+) => {
+  const stackIndex = stack.indexOf(dialogStackId);
+  return stackIndex >= 0 && stackIndex < stack.length - 1;
+};
+
+/**
+ * Focuses an element, waiting for the commit to finish when it is still inside
+ * an inert dialog that is about to become interactive again.
+ * @param element Element to focus.
+ */
+export const restoreFocus = (element: HTMLElement) => {
+  if (!element.closest("[inert]")) {
+    element.focus();
+    return;
+  }
+
+  queueMicrotask(() => {
+    if (element.isConnected) element.focus();
+  });
+};
