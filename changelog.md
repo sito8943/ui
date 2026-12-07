@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Stacked dialogs: a `Dialog` (or confirm) opened from inside another shows
+  above it while the lower one stays mounted and visible. Only the top dialog
+  reacts to Escape, backdrop clicks and Tab; lower dialogs get `inert` and
+  `data-covered`. Each layer adds its stack index to
+  `--sito-ui-z-index-dialog` (through `--sito-ui-dialog-layer`). Closing the
+  top dialog returns focus to the control that opened it, inside the dialog
+  below. New `StackedConfirm` story (#80, d49eb4a).
+
 ## 0.13.0 - 2026-12-06
 
 ### Changed
