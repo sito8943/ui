@@ -9,6 +9,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -18,10 +19,16 @@ import { focusableInputSelector, submitSelector } from "./constants";
 import type { DialogProps } from "./types";
 import {
   getActiveElement,
+  getDialogLayer,
+  getDialogStack,
   getFocusableElements,
+  getServerDialogStack,
+  isDialogCovered,
   isTopmostDialog,
   lockBodyScroll,
   registerDialog,
+  restoreFocus,
+  subscribeDialogStack,
   unregisterDialog,
   unlockBodyScroll,
 } from "./utils";
@@ -29,7 +36,7 @@ import {
 const useClientLayoutEffect =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 const DEFAULT_DIALOG_EXIT_DURATION_MS = 180;
-type DialogExitStyle = CSSProperties & Record<`--${string}`, string>;
+type DialogBackdropStyle = CSSProperties & Record<`--${string}`, string>;
 
 /**
  * Renders an accessible modal dialog in a portal.
@@ -77,6 +84,13 @@ export const Dialog = (props: DialogProps) => {
   const dialogState = isClosing ? "closing" : "open";
   const isInteractive = open && !isClosing;
   const dialogStackId = dialogStackIdRef.current;
+  const dialogStack = useSyncExternalStore(
+    subscribeDialogStack,
+    getDialogStack,
+    getServerDialogStack,
+  );
+  const isCovered = isDialogCovered(dialogStack, dialogStackId);
+  const dialogLayer = getDialogLayer(dialogStack, dialogStackId);
 
   useEffect(() => {
     onExitCompleteRef.current = onExitComplete;
@@ -223,7 +237,7 @@ export const Dialog = (props: DialogProps) => {
           activeElement === document.body ||
           (dialog !== null && dialog.contains(activeElement)))
       ) {
-        previousFocusedElement.focus();
+        restoreFocus(previousFocusedElement);
       }
       previousFocusedElementRef.current = null;
       shouldRestoreFocusRef.current = false;
@@ -302,19 +316,23 @@ export const Dialog = (props: DialogProps) => {
     ) : (
       closeIcon
     );
-  const dialogExitStyle: DialogExitStyle | undefined =
-    exitDurationMs === undefined
-      ? undefined
+  const dialogBackdropStyle: DialogBackdropStyle = {
+    "--sito-ui-dialog-layer": `${dialogLayer}`,
+    ...(exitDurationMs === undefined
+      ? {}
       : {
           "--sito-ui-dialog-exit-duration": `${Math.max(0, exitDurationMs)}ms`,
-        };
+        }),
+  };
 
   return createPortal(
     <div
       id={dialogId ? `backdrop-${dialogId}` : undefined}
       data-sito-ui="dialog-backdrop"
       data-state={dialogState}
-      style={dialogExitStyle}
+      data-covered={isCovered || undefined}
+      inert={isCovered}
+      style={dialogBackdropStyle}
       onClick={handleBackdropClick}
       className={classNames(
         "sito-ui-dialog-backdrop",
