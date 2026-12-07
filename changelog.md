@@ -19,7 +19,7 @@
   trigger keeps focus and a key is pressed, or when an app restores focus with
   `el.focus()` after Escape or a shortcut. The open state is now the
   `data-keyboard-focus` attribute on `.sito-ui-tooltip` instead of
-  `:has(:focus-visible)`; clicking the trigger closes it (#85).
+  `:has(:focus-visible)`; clicking the trigger closes it (#85, 69e2c5a).
 
 ## 0.13.0 - 2026-12-06
 
