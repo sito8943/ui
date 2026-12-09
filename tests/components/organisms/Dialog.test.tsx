@@ -279,6 +279,38 @@ describe("Dialog", () => {
     expect(launcher).toHaveFocus();
   });
 
+  it.each([
+    ["keyboard", true],
+    ["mouse", false],
+  ])(
+    "restores focus to a %s-focused opener with focusVisible=%s",
+    (_, visible) => {
+      render(<button type="button">Open settings</button>);
+
+      const launcher = screen.getByRole("button", { name: "Open settings" });
+      launcher.focus();
+      const originalMatches = launcher.matches.bind(launcher);
+      vi.spyOn(launcher, "matches").mockImplementation((selector: string) =>
+        selector === ":focus-visible" ? visible : originalMatches(selector),
+      );
+      const focusSpy = vi.spyOn(launcher, "focus");
+
+      const { unmount } = render(
+        <Dialog title="Settings" open onClose={vi.fn()}>
+          <button type="button">Inside</button>
+        </Dialog>,
+      );
+
+      unmount();
+
+      expect(focusSpy).toHaveBeenCalledWith({
+        preventScroll: true,
+        focusVisible: visible,
+      });
+      expect(launcher).toHaveFocus();
+    },
+  );
+
   it("keeps the portal mounted during a configured exit duration", () => {
     vi.useFakeTimers();
 

@@ -10,7 +10,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { classNames, getCssDurationMs, prefersReducedMotion } from "@/utils";
+import {
+  classNames,
+  focusWithVisibility,
+  getCssDurationMs,
+  isFocusVisible,
+  prefersReducedMotion,
+} from "@/utils";
 import {
   CONTEXT_MENU_EXIT_DURATION_MS,
   CONTEXT_MENU_ITEM_SELECTOR,
@@ -43,6 +49,7 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
   ) {
     const menuRef = useRef<HTMLDivElement>(null);
     const previousFocusedElementRef = useRef<HTMLElement | null>(null);
+    const previousFocusVisibleRef = useRef(false);
     const exitTimeoutRef = useRef<number | null>(null);
     // Submenu flyouts are portaled outside the menu element; presses inside
     // them still count as inside the menu.
@@ -112,7 +119,10 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
 
     const restoreFocus = useCallback(() => {
       if (previousFocusedElementRef.current?.isConnected) {
-        previousFocusedElementRef.current.focus();
+        focusWithVisibility(
+          previousFocusedElementRef.current,
+          previousFocusVisibleRef.current,
+        );
       }
       previousFocusedElementRef.current = null;
     }, []);
@@ -129,6 +139,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
         document.activeElement instanceof HTMLElement
           ? document.activeElement
           : null;
+      previousFocusVisibleRef.current = previousFocusedElementRef.current
+        ? isFocusVisible(previousFocusedElementRef.current)
+        : false;
 
       const firstItem = menuRef.current?.querySelector<HTMLElement>(
         CONTEXT_MENU_ITEM_SELECTOR,
