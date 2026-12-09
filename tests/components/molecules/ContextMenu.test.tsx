@@ -69,7 +69,7 @@ describe("ContextMenu", () => {
   });
 
   it.each([true, false])(
-    "restores focus to the opener with focusVisible=%s",
+    "restores focus only to a keyboard-focused opener (%s)",
     (visible) => {
       render(<button type="button">Explorer row</button>);
       const trigger = screen.getByRole("button", { name: "Explorer row" });
@@ -83,10 +83,15 @@ describe("ContextMenu", () => {
       const { rerender } = render(renderPlainMenu(true));
       rerender(renderPlainMenu(false));
 
-      expect(focusSpy).toHaveBeenCalledWith({
-        preventScroll: true,
-        focusVisible: visible,
-      });
+      if (visible) {
+        expect(focusSpy).toHaveBeenCalledWith({
+          preventScroll: true,
+          focusVisible: true,
+        });
+      } else {
+        // A mouse opener is not refocused, so no ring shows after closing.
+        expect(focusSpy).not.toHaveBeenCalled();
+      }
     },
   );
 
