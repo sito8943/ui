@@ -1,3 +1,5 @@
+import { focusWithVisibility } from "@/utils";
+
 import { focusableSelector } from "./constants";
 
 let lockCount = 0;
@@ -150,14 +152,16 @@ export const isDialogCovered = (
  * Focuses an element, waiting for the commit to finish when it is still inside
  * an inert dialog that is about to become interactive again.
  * @param element Element to focus.
+ * @param wasFocusVisible Whether the element showed a focus ring when the
+ * dialog opened; a mouse-opened trigger is restored without a ring.
  */
-export const restoreFocus = (element: HTMLElement) => {
+export const restoreFocus = (element: HTMLElement, wasFocusVisible = false) => {
   if (!element.closest("[inert]")) {
-    element.focus();
+    focusWithVisibility(element, wasFocusVisible);
     return;
   }
 
   queueMicrotask(() => {
-    if (element.isConnected) element.focus();
+    if (element.isConnected) focusWithVisibility(element, wasFocusVisible);
   });
 };

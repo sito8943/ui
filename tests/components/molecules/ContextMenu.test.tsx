@@ -68,6 +68,33 @@ describe("ContextMenu", () => {
     expect(refresh).toHaveFocus();
   });
 
+  it.each([true, false])(
+    "restores focus only to a keyboard-focused opener (%s)",
+    (visible) => {
+      render(<button type="button">Explorer row</button>);
+      const trigger = screen.getByRole("button", { name: "Explorer row" });
+      trigger.focus();
+      const originalMatches = trigger.matches.bind(trigger);
+      vi.spyOn(trigger, "matches").mockImplementation((selector: string) =>
+        selector === ":focus-visible" ? visible : originalMatches(selector),
+      );
+      const focusSpy = vi.spyOn(trigger, "focus");
+
+      const { rerender } = render(renderPlainMenu(true));
+      rerender(renderPlainMenu(false));
+
+      if (visible) {
+        expect(focusSpy).toHaveBeenCalledWith({
+          preventScroll: true,
+          focusVisible: true,
+        });
+      } else {
+        // A mouse opener is not refocused, so no ring shows after closing.
+        expect(focusSpy).not.toHaveBeenCalled();
+      }
+    },
+  );
+
   it("closes with Escape and restores focus after it unmounts", async () => {
     const user = userEvent.setup();
     const handleClose = vi.fn();

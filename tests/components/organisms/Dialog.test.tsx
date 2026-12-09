@@ -279,6 +279,41 @@ describe("Dialog", () => {
     expect(launcher).toHaveFocus();
   });
 
+  it.each([
+    ["keyboard", true],
+    ["mouse", false],
+  ])("restores focus to a %s-focused opener: %s", (_, visible) => {
+    render(<button type="button">Open settings</button>);
+
+    const launcher = screen.getByRole("button", { name: "Open settings" });
+    launcher.focus();
+    const originalMatches = launcher.matches.bind(launcher);
+    vi.spyOn(launcher, "matches").mockImplementation((selector: string) =>
+      selector === ":focus-visible" ? visible : originalMatches(selector),
+    );
+    const focusSpy = vi.spyOn(launcher, "focus");
+
+    const { unmount } = render(
+      <Dialog title="Settings" open onClose={vi.fn()}>
+        <button type="button">Inside</button>
+      </Dialog>,
+    );
+
+    unmount();
+
+    if (visible) {
+      expect(focusSpy).toHaveBeenCalledWith({
+        preventScroll: true,
+        focusVisible: true,
+      });
+      expect(launcher).toHaveFocus();
+    } else {
+      // A mouse opener is not refocused, so no ring shows after closing.
+      expect(focusSpy).not.toHaveBeenCalled();
+      expect(launcher).not.toHaveFocus();
+    }
+  });
+
   it("keeps the portal mounted during a configured exit duration", () => {
     vi.useFakeTimers();
 

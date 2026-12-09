@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.1 - 2026-12-09
+
+### Fixed
+
+- `Dialog` and `ContextMenu` record whether the control that opened them was
+  focus-visible. On close, a keyboard-opened trigger (or one inside another
+  dialog) gets focus back with its ring; a mouse-opened trigger (for example a
+  clickable card) is not refocused, so no ring appears even after Escape
+  (e569f83, 1868d93).
+
+### Security
+
+- Override `glob` to 14.0.6 (dev-only, Storybook docgen plugin) (96e2260).
+
 ## 0.14.0 - 2026-12-07
 
 ### Added

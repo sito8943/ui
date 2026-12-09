@@ -13,7 +13,12 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
-import { classNames, getCssDurationMs, prefersReducedMotion } from "@/utils";
+import {
+  classNames,
+  getCssDurationMs,
+  isFocusVisible,
+  prefersReducedMotion,
+} from "@/utils";
 import { IconButton } from "@/components/atoms/IconButton";
 import { focusableInputSelector, submitSelector } from "./constants";
 import type { DialogProps } from "./types";
@@ -48,6 +53,7 @@ export const Dialog = (props: DialogProps) => {
   const dialogStackIdRef = useRef(Symbol("sito-ui-dialog"));
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusedElementRef = useRef<HTMLElement | null>(null);
+  const previousFocusVisibleRef = useRef(false);
   const shouldRestoreFocusRef = useRef(false);
   const exitTimeoutRef = useRef<number | null>(null);
   const onExitCompleteRef = useRef<DialogProps["onExitComplete"]>(undefined);
@@ -224,7 +230,9 @@ export const Dialog = (props: DialogProps) => {
   useClientLayoutEffect(() => {
     if (!shouldRender) return;
 
-    previousFocusedElementRef.current = getActiveElement();
+    const opener = getActiveElement();
+    previousFocusedElementRef.current = opener;
+    previousFocusVisibleRef.current = opener ? isFocusVisible(opener) : false;
 
     return () => {
       const previousFocusedElement = previousFocusedElementRef.current;
@@ -237,9 +245,10 @@ export const Dialog = (props: DialogProps) => {
           activeElement === document.body ||
           (dialog !== null && dialog.contains(activeElement)))
       ) {
-        restoreFocus(previousFocusedElement);
+        restoreFocus(previousFocusedElement, previousFocusVisibleRef.current);
       }
       previousFocusedElementRef.current = null;
+      previousFocusVisibleRef.current = false;
       shouldRestoreFocusRef.current = false;
     };
   }, [shouldRender]);
