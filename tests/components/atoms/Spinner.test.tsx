@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Spinner } from "@/main";
 
@@ -22,5 +22,19 @@ describe("Spinner", () => {
 
     expect(spinner).toHaveAttribute("aria-hidden", "true");
     expect(spinner).not.toHaveAttribute("role");
+  });
+});
+
+describe("Spinner delay", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("renders nothing until the delay passes", () => {
+    vi.useFakeTimers();
+    const { container } = render(<Spinner delay={500} />);
+    expect(container.querySelector('[data-sito-ui="spinner"]')).toBeNull();
+    act(() => vi.advanceTimersByTime(500));
+    expect(
+      container.querySelector('[data-sito-ui="spinner"]'),
+    ).toBeInTheDocument();
   });
 });
