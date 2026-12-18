@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.15.0 - 2026-12-18
+
+### Added
+
+- `useDelayedFlag(active, delay = 500, minVisible = 200)`: a loading flag that
+  turns on only after the delay and stays on at least `minVisible` ms, so fast
+  loads show nothing and slow ones never blink (ae14e36).
+- `useCopyText(text)`: copy to clipboard with `idle | copied | failed` status
+  that resets after 2 s (ae14e36).
+- `Spinner` `delay` prop: renders nothing until the delay passes, then stays at
+  least 200 ms; without it the spinner behaves as before (51a4fcf).
+- `Skeleton` (`rows`, `lines`, `block`): placeholders that fade in after
+  500 ms and pulse; with `label` it is a `role="status"` region, otherwise
+  decorative (c37a94d, 5dedaeb).
+- Load states: `LoadError` (plain message, Retry, optional error ID with a copy
+  button), `LoadingStatus`, `LoadStatus` (loading / error wrapper with an
+  optional skeleton), `EmptyState` (title, text, one action) and `NoResults`
+  (names the query, Clear button). All text comes through props (5dedaeb).
+- Tokens `--sito-ui-motion-loading-delay`, `--sito-ui-motion-duration-loading-in`,
+  `--sito-ui-skeleton-*`, `--sito-ui-load-error-radius` and the
+  `.sito-ui-loading-in` class. Reduced motion keeps the delay but drops the
+  fade and pulse (5dedaeb).
+
 ## 0.14.1 - 2026-12-09
 
 ### Fixed
