@@ -1,0 +1,110 @@
+.sito-ui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hidden for the loading delay, then fades in: most answers are back sooner. */
+@keyframes sito-ui-loading-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.sito-ui-loading-in {
+  animation: sito-ui-loading-in var(--sito-ui-motion-duration-loading-in)
+    var(--sito-ui-motion-loading-delay) var(--sito-ui-motion-easing-standard)
+    both;
+}
+
+.sito-ui-skeleton__shapes {
+  display: flex;
+  flex-direction: column;
+  animation: sito-ui-loading-in var(--sito-ui-motion-duration-loading-in)
+    var(--sito-ui-motion-loading-delay) var(--sito-ui-motion-easing-standard)
+    both;
+}
+
+.sito-ui-skeleton[data-variant="lines"] .sito-ui-skeleton__shapes {
+  gap: var(--sito-ui-space-3);
+  padding: var(--sito-ui-space-3) var(--sito-ui-space-4);
+}
+
+.sito-ui-skeleton__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sito-ui-space-2);
+}
+
+.sito-ui-skeleton[data-variant="rows"] .sito-ui-skeleton__item {
+  padding: var(--sito-ui-space-3) var(--sito-ui-space-4);
+}
+
+.sito-ui-skeleton[data-variant="rows"]
+  .sito-ui-skeleton__item
+  + .sito-ui-skeleton__item {
+  border-top: 1px solid var(--sito-ui-color-border);
+}
+
+.sito-ui-skeleton__block {
+  display: block;
+  background: var(--sito-ui-skeleton-color);
+  animation: sito-ui-skeleton-pulse 2s var(--sito-ui-motion-easing-standard)
+    infinite;
+}
+
+.sito-ui-skeleton__title {
+  width: 50%;
+  height: 0.875rem;
+  border-radius: var(--sito-ui-skeleton-radius);
+}
+
+.sito-ui-skeleton[data-variant="lines"] .sito-ui-skeleton__title {
+  width: 100%;
+}
+
+.sito-ui-skeleton[data-variant="lines"]
+  .sito-ui-skeleton__item:last-child
+  .sito-ui-skeleton__title {
+  width: 66%;
+}
+
+.sito-ui-skeleton__meta {
+  width: 33%;
+  height: 0.75rem;
+  border-radius: var(--sito-ui-skeleton-radius);
+}
+
+.sito-ui-skeleton[data-variant="block"] .sito-ui-skeleton__block {
+  width: 100%;
+  height: var(--sito-ui-skeleton-block-height);
+  border-radius: var(--sito-ui-skeleton-block-radius);
+}
+
+@keyframes sito-ui-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Still late, but no fade and no pulse. */
+@media (prefers-reduced-motion: reduce) {
+  .sito-ui-loading-in,
+  .sito-ui-skeleton__shapes {
+    animation-duration: 0ms;
+  }
+
+  .sito-ui-skeleton__block {
+    animation: none;
+  }
+}
