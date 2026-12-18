@@ -1,0 +1,116 @@
+.sito-ui-load-error {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sito-ui-space-3);
+  padding: var(--sito-ui-space-4);
+  border: 1px solid var(--sito-ui-color-error-default);
+  border-radius: var(--sito-ui-load-error-radius);
+  background: var(--sito-ui-color-surface);
+  color: var(--sito-ui-color-text);
+}
+
+@media (min-width: 40rem) {
+  .sito-ui-load-error:not([data-compact]) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* In a dialog or a card: one line (wrapping when narrow), no card of its own. */
+.sito-ui-load-error[data-compact] {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.sito-ui-load-error__message {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  color: var(--sito-ui-color-error-default);
+  font-size: 0.875rem;
+}
+
+.sito-ui-load-error__id {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.75rem;
+}
+
+.sito-ui-load-error__copy {
+  padding: var(--sito-ui-space-1);
+  border: 0;
+  border-radius: var(--sito-ui-skeleton-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  transition: color var(--sito-ui-motion-duration-press)
+    var(--sito-ui-motion-easing-standard);
+}
+
+.sito-ui-load-error__copy:hover {
+  color: var(--sito-ui-color-text);
+}
+
+.sito-ui-loading-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sito-ui-space-2);
+  margin: 0;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.875rem;
+}
+
+.sito-ui-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sito-ui-space-3);
+  padding: var(--sito-ui-space-5);
+  text-align: center;
+  animation: sito-ui-empty-state-in var(--sito-ui-motion-duration-normal)
+    var(--sito-ui-motion-easing-standard) both;
+}
+
+.sito-ui-empty-state__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: var(--sito-ui-font-weight-semibold);
+}
+
+.sito-ui-empty-state__text {
+  max-width: 28rem;
+  margin: 0;
+  color: var(--sito-ui-color-text-muted);
+  font-size: 0.875rem;
+}
+
+@keyframes sito-ui-empty-state-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sito-ui-empty-state {
+    animation: none;
+  }
+
+  .sito-ui-load-error__copy {
+    transition: none;
+  }
+}

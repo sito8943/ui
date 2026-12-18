@@ -103,8 +103,16 @@
   --sito-ui-motion-duration-spin-reduced: var(
     --sito-ui-motion-duration-spinner-reduced
   );
+  --sito-ui-motion-loading-delay: 500ms;
+  --sito-ui-motion-duration-loading-in: 200ms;
   --sito-ui-motion-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --sito-ui-motion-easing-press: cubic-bezier(0.2, 0, 0, 1);
+
+  --sito-ui-skeleton-color: var(--sito-ui-color-default-default);
+  --sito-ui-skeleton-radius: 0.25rem;
+  --sito-ui-skeleton-block-radius: 0.75rem;
+  --sito-ui-skeleton-block-height: 10rem;
+  --sito-ui-load-error-radius: 0.75rem;
 
   --sito-ui-shadow-dialog: 0 1rem 3rem rgb(16 24 40 / 18%);
   --sito-ui-shadow-context-menu: 0 0.75rem 2rem rgb(16 24 40 / 24%);
