@@ -60,6 +60,9 @@
   --sito-ui-size-icon-button-icon: var(--sito-ui-size-icon-button-icon-md);
   --sito-ui-size-spinner: 1em;
   --sito-ui-size-button-spinner: var(--sito-ui-size-spinner);
+  /* The menu takes its items' width (between min and max), not the room left
+     beside where it opens: near a viewport edge that room squeezed it. */
+  --sito-ui-size-context-menu-width: max-content;
   --sito-ui-size-context-menu-min-width: 12rem;
   --sito-ui-size-context-menu-max-width: 20rem;
   --sito-ui-size-context-menu-item: 2rem;

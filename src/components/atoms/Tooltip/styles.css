@@ -80,15 +80,20 @@
   transform: translateX(var(--sito-ui-tooltip-shift-x));
 }
 
+/* A trigger whose menu or panel is open (`aria-expanded="true"`) says nothing
+   more: its tooltip would sit over what it just opened. */
 @media (hover: hover) and (pointer: fine) {
-  .sito-ui-tooltip:hover:not([data-dismissed]) .sito-ui-tooltip__content {
+  .sito-ui-tooltip:hover:not([data-dismissed]):not(:has([aria-expanded="true"]))
+    .sito-ui-tooltip__content {
     opacity: 1;
     visibility: visible;
     transition-delay: var(--sito-ui-motion-duration-tooltip-delay, 350ms), 0s;
   }
 }
 
-.sito-ui-tooltip[data-keyboard-focus]:not([data-dismissed])
+.sito-ui-tooltip[data-keyboard-focus]:not([data-dismissed]):not(
+    :has([aria-expanded="true"])
+  )
   .sito-ui-tooltip__content {
   opacity: 1;
   visibility: visible;
@@ -107,7 +112,10 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .sito-ui-tooltip:hover:not([data-dismissed]) .sito-ui-tooltip__content {
+    .sito-ui-tooltip:hover:not([data-dismissed]):not(
+        :has([aria-expanded="true"])
+      )
+      .sito-ui-tooltip__content {
       transition-delay: 0s;
     }
   }

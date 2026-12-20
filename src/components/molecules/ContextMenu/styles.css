@@ -2,6 +2,7 @@
   position: fixed;
   z-index: var(--sito-ui-z-index-context-menu);
   display: grid;
+  width: var(--sito-ui-size-context-menu-width, max-content);
   min-width: var(--sito-ui-size-context-menu-min-width);
   max-width: var(--sito-ui-size-context-menu-max-width);
   max-height: calc(100vh - var(--sito-ui-space-4));
