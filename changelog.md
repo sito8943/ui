@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `ContextMenu` closed with Escape gives focus back to its opener even when it
+  was opened with the mouse, as in the WAI-ARIA menu button pattern; the ring
+  shows, since the user is on the keyboard. Closing with the pointer and
+  `Dialog` keep the 0.14.1 behaviour (82c2730).
+
 ## 0.16.0 - 2026-12-20
 
 ### Added
