@@ -129,6 +129,7 @@
   --sito-ui-context-menu-disabled-opacity: 0.5;
   --sito-ui-context-menu-submenu-close-delay: 140ms;
   --sito-ui-button-active-scale: 0.97;
+  --sito-ui-button-font-weight: var(--sito-ui-font-weight-semibold);
   --sito-ui-icon-button-active-scale: 0.9;
   --sito-ui-pressable-active-scale: 0.97;
   --sito-ui-icon-swap-duration: 200ms;
