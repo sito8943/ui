@@ -168,7 +168,8 @@ Tokens: `--sito-ui-size-context-menu-indicator` (check and chevron size,
 ## Button Sizes
 
 `Button` supports `size="sm" | "md" | "lg"` for padding and height. `md` is
-the default size.
+the default size. The label weight comes from `--sito-ui-button-font-weight`
+(semibold by default); override it at `:root` or any theme scope.
 
 ```tsx
 <Button size="sm">Small</Button>

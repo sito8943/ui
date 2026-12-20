@@ -10,7 +10,10 @@
   display: flex;
   box-sizing: border-box;
   gap: var(--sito-ui-space-2);
-  font-weight: var(--sito-ui-font-weight-semibold);
+  font-weight: var(
+    --sito-ui-button-font-weight,
+    var(--sito-ui-font-weight-semibold)
+  );
   cursor: default;
   align-items: center;
   justify-content: center;
