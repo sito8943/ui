@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.0 - 2026-12-20
+
+### Added
+
+- `--sito-ui-button-font-weight` (default `var(--sito-ui-font-weight-semibold)`):
+  `Button` label weight, so apps change it without overriding the rule
+  (7a3e490).
+
 ## 0.16.1 - 2026-12-20
 
 ### Fixed
