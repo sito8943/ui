@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `--sito-ui-size-context-menu-width` (default `max-content`): a menu takes
+  its items' width, between its min and max, instead of the room left beside
+  where it opens; near a viewport edge that room squeezed it and cut labels
+  (65f41f9).
+
+### Changed
+
+- `Tooltip` stays hidden while its trigger is `aria-expanded="true"`, on hover
+  and on keyboard focus, so it never sits over the menu or panel the trigger
+  just opened (65f41f9).
+
 ## 0.15.0 - 2026-12-18
 
 ### Added
