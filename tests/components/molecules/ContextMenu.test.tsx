@@ -95,6 +95,29 @@ describe("ContextMenu", () => {
     },
   );
 
+  // Escape is a keyboard action: the opener gets focus back even if it was
+  // clicked, as in the WAI-ARIA menu button pattern.
+  it("gives focus back to a mouse opener when Escape closes it", async () => {
+    const user = userEvent.setup();
+    render(<button type="button">Explorer row</button>);
+    const trigger = screen.getByRole("button", { name: "Explorer row" });
+    trigger.focus();
+    const originalMatches = trigger.matches.bind(trigger);
+    vi.spyOn(trigger, "matches").mockImplementation((selector: string) =>
+      selector === ":focus-visible" ? false : originalMatches(selector),
+    );
+    const focusSpy = vi.spyOn(trigger, "focus");
+
+    const { rerender } = render(renderPlainMenu(true));
+    await user.keyboard("{Escape}");
+    rerender(renderPlainMenu(false));
+
+    expect(focusSpy).toHaveBeenCalledWith({
+      preventScroll: true,
+      focusVisible: true,
+    });
+  });
+
   it("closes with Escape and restores focus after it unmounts", async () => {
     const user = userEvent.setup();
     const handleClose = vi.fn();

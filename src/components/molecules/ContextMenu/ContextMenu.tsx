@@ -191,6 +191,9 @@ export const ContextMenu = forwardRef<HTMLDivElement, ContextMenuProps>(
       if (shouldCloseOnEscape || shouldCloseOnTab) {
         event.preventDefault();
         event.stopPropagation();
+        // Escape gives focus back to the opener even if it was clicked (WAI-ARIA
+        // menu button); the user is on the keyboard, so its ring is expected.
+        if (shouldCloseOnEscape) previousFocusVisibleRef.current = true;
         onClose();
         return;
       }
