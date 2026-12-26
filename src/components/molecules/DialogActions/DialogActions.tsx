@@ -45,7 +45,7 @@ export const DialogActions = (props: DialogActionsProps) => {
         color={primaryProps?.color ?? "primary"}
         variant={primaryProps?.variant ?? "submit"}
         className={classNames(primaryClassName, primaryProps?.className)}
-        disabled={disabled}
+        disabled={disabled || primaryProps?.disabled}
         loading={isLoading}
         loadingIndicator={loadingIndicator}
         onClick={primaryProps?.onClick ?? onPrimaryClick}
@@ -63,7 +63,7 @@ export const DialogActions = (props: DialogActionsProps) => {
           type={cancelProps?.type ?? "button"}
           variant={cancelProps?.variant ?? "outlined"}
           className={classNames(cancelClassName, cancelProps?.className)}
-          disabled={disabled || isLoading}
+          disabled={isLoading || cancelProps?.disabled}
           onClick={cancelProps?.onClick ?? onCancel}
           name={cancelProps?.name ?? cancelName}
           aria-label={cancelProps?.["aria-label"] ?? cancelAriaLabel}

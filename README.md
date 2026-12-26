@@ -417,7 +417,9 @@ The close button uses the neutral text color by default. Set
 `closeButtonColor="error"` on `Dialog` when a red close button is preferred.
 
 `DialogActions` accepts `primaryProps` and `cancelProps` to pass button props,
-including `as` and link attributes. Omit `cancelText` to leave out the cancel
+including `as` and link attributes. `disabled` applies to the primary button
+only, so an invalid form can still be cancelled; `isLoading` disables every
+action. Omit `cancelText` to leave out the cancel
 action:
 
 ```tsx

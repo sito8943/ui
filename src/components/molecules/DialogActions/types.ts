@@ -18,6 +18,7 @@ export type DialogActionsProps = {
   cancelProps?: DialogActionButtonOverrides;
   isLoading?: boolean;
   loadingIndicator?: ReactNode;
+  /** Disables the primary button only; cancel stays available. */
   disabled?: boolean;
   primaryType?: "button" | "submit" | "reset";
   containerClassName?: string;
