@@ -1,5 +1,6 @@
 export type { UseDialogReturn } from "./useDialog";
 export { useDialog } from "./useDialog";
+export { useDialogQueueItem } from "./useDialogQueueItem";
 export type { UseContextMenuReturn } from "./useContextMenu";
 export { useContextMenu } from "./useContextMenu";
 export { useToast } from "./useToast";

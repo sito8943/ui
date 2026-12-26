@@ -1,5 +1,6 @@
 .sito-ui-tooltip {
   --sito-ui-tooltip-shift-x: 0px;
+  --sito-ui-tooltip-available-width: 100vw;
 
   position: relative;
   display: inline-flex;
@@ -12,7 +13,11 @@
   position: absolute;
   z-index: var(--sito-ui-z-index-tooltip);
   width: max-content;
-  max-width: min(20rem, calc(100vw - 2rem));
+  max-width: min(
+    20rem,
+    calc(100vw - 2rem),
+    var(--sito-ui-tooltip-available-width)
+  );
   box-sizing: border-box;
   padding: var(--sito-ui-space-1) var(--sito-ui-space-2);
   border-radius: var(

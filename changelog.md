@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.18.0 - 2026-12-26
+
+### Added
+
+- `DialogQueueProvider`, `useDialogQueueItem` and `DIALOG_QUEUE_PRIORITY`: an
+  optional queue that shows dialogs that open on their own one at a time, by
+  priority and then arrival order. The visible dialog is never interrupted, and
+  confirms stacked over it are not queued (#89, a78126e).
+
+### Fixed
+
+- `Tooltip` stays inside every ancestor that clips its overflow, such as a
+  scrolling panel, not only inside the viewport: it shifts, flips and wraps to
+  the space there (#106, b8a6537).
+- `DialogActions`: `disabled` disables only the primary button, so an invalid
+  form can still be cancelled. `disabled` in `primaryProps` and `cancelProps` is
+  now respected (#104, a484e14).
+
 ## 0.17.0 - 2026-12-20
 
 ### Added

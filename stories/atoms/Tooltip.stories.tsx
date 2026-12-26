@@ -38,3 +38,29 @@ export const DisabledTrigger: Story = {
     children: <Button disabled>Unavailable</Button>,
   },
 };
+
+/** The tooltip stays inside the scrolling panel instead of being cut off. */
+export const InsideScrollingPanel: Story = {
+  args: {
+    label:
+      "A long text of three or four lines that explains what this field does and when to change it.",
+    children: <Button variant="outlined">i</Button>,
+  },
+  decorators: [
+    (Story) => (
+      <div
+        style={{
+          width: 360,
+          height: 240,
+          margin: "80px auto",
+          padding: 8,
+          overflow: "auto",
+          border: "1px solid var(--sito-ui-color-border)",
+        }}
+      >
+        <Story />
+        <div style={{ height: 400 }} />
+      </div>
+    ),
+  ],
+};

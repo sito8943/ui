@@ -33,6 +33,8 @@ import {
   ContextMenuSubmenu,
   Dialog,
   DialogActions,
+  DIALOG_QUEUE_PRIORITY,
+  DialogQueueProvider,
   DIALOG_INITIAL_FOCUS,
   Icon,
   IconButton,
@@ -45,6 +47,7 @@ import {
   Tooltip,
   useContextMenu,
   useDialog,
+  useDialogQueueItem,
   useToast,
 } from "@sito/ui";
 ```
@@ -249,6 +252,10 @@ font size, motion, and the hotkey's surface, border, and radius
 tokens.
 The tooltip stacks above context menus using `--sito-ui-z-index-tooltip`.
 
+It stays inside the viewport and every ancestor that clips its overflow (a
+scrolling panel, for example): it shifts sideways, flips between `top` and
+`bottom`, and wraps to the width available there.
+
 ## Toast
 
 Wrap the app in `ToastProvider` once, then call `useToast()` anywhere below it:
@@ -417,7 +424,9 @@ The close button uses the neutral text color by default. Set
 `closeButtonColor="error"` on `Dialog` when a red close button is preferred.
 
 `DialogActions` accepts `primaryProps` and `cancelProps` to pass button props,
-including `as` and link attributes. Omit `cancelText` to leave out the cancel
+including `as` and link attributes. `disabled` applies to the primary button
+only, so an invalid form can still be cancelled; `isLoading` disables every
+action. Omit `cancelText` to leave out the cancel
 action:
 
 ```tsx
@@ -427,9 +436,36 @@ action:
 />
 ```
 
+## Dialog Queue
+
+Dialogs that open on their own (a version notice, a first-run prompt) can ask to
+show at the same time. Wrap the app in `DialogQueueProvider` and let
+`useDialogQueueItem` decide whose turn it is:
+
+```tsx
+const open = useDialogQueueItem(
+  "version-notice",
+  wantsToShow,
+  DIALOG_QUEUE_PRIORITY.HIGH,
+);
+
+<Dialog open={open} title="What's new" onClose={() => setWantsToShow(false)}>
+  Dialog content
+</Dialog>;
+```
+
+- Each id must be unique within the provider.
+- The visible dialog is never interrupted: it stays until `wantsToShow` is false
+  or its component unmounts.
+- The next one is the highest priority (`HIGH`, then `NORMAL`, the default), in
+  arrival order.
+- Dialogs opened by the user from another dialog, such as a confirm, do not need
+  the queue: they stack on top as usual.
+
 ## Scope
 
 This package only exposes generic primitives. It does not include dashboard
 workflows, forms, translations, icon packs, routing, storage, app providers,
-or data fetching. `ToastProvider` is the one provider, and it only holds the
-toast queue.
+or data fetching. The only providers are
+`ToastProvider` and the optional `DialogQueueProvider`, and they only hold
+their queues.

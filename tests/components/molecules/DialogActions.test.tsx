@@ -104,6 +104,38 @@ describe("DialogActions", () => {
     expect(handleExtra).not.toHaveBeenCalled();
   });
 
+  it("disables only the primary action with `disabled`", async () => {
+    const user = userEvent.setup();
+    const handleCancel = vi.fn();
+
+    render(
+      <DialogActions
+        primaryText="Add"
+        cancelText="Cancel"
+        onCancel={handleCancel}
+        disabled
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(handleCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("respects `disabled` in the button overrides", () => {
+    render(
+      <DialogActions
+        primaryText="Add"
+        primaryProps={{ disabled: true }}
+        cancelText="Cancel"
+        cancelProps={{ disabled: true }}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+  });
+
   it("supports link actions and omits the cancel action when not provided", async () => {
     const user = userEvent.setup();
     const handleNavigation = vi.fn();
