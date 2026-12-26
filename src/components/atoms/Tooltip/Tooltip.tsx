@@ -8,8 +8,10 @@ import {
 } from "react";
 
 import { classNames } from "@/utils";
+import { TOOLTIP_EDGE_MARGIN, TOOLTIP_TRIGGER_GAP } from "./constants";
 import type { TooltipProps } from "./types";
 import {
+  getVisibleBounds,
   installFocusNavigationTracking,
   isFocusFromKeyboardNavigation,
 } from "./utils";
@@ -28,20 +30,26 @@ export function Tooltip({
   const rootRef = useRef<HTMLSpanElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
 
-  const keepInViewport = useCallback(() => {
+  const keepVisible = useCallback(() => {
     const root = rootRef.current;
     const content = contentRef.current;
     if (!root || !content) return;
 
+    const bounds = getVisibleBounds(root);
+    const minLeft = bounds.left + TOOLTIP_EDGE_MARGIN;
+    const maxRight = bounds.right - TOOLTIP_EDGE_MARGIN;
+
+    // Set before measuring: a narrower tooltip wraps and gets taller.
+    root.style.setProperty(
+      "--sito-ui-tooltip-available-width",
+      `${Math.max(0, maxRight - minLeft)}px`,
+    );
     root.style.setProperty("--sito-ui-tooltip-shift-x", "0px");
     const rootRect = root.getBoundingClientRect();
     const contentRect = content.getBoundingClientRect();
-    const viewportWidth = document.documentElement.clientWidth;
-    const viewportHeight = document.documentElement.clientHeight;
-    const margin = 8;
-    const gap = 8;
-    const spaceAbove = rootRect.top - margin - gap;
-    const spaceBelow = viewportHeight - margin - rootRect.bottom - gap;
+    const reservedSpace = TOOLTIP_EDGE_MARGIN + TOOLTIP_TRIGGER_GAP;
+    const spaceAbove = rootRect.top - bounds.top - reservedSpace;
+    const spaceBelow = bounds.bottom - rootRect.bottom - reservedSpace;
     let nextSide = side;
 
     if (
@@ -61,10 +69,10 @@ export function Tooltip({
     setActualSide(nextSide);
     let shift = 0;
 
-    if (contentRect.left < margin) {
-      shift = margin - contentRect.left;
-    } else if (contentRect.right > viewportWidth - margin) {
-      shift = viewportWidth - margin - contentRect.right;
+    if (contentRect.left < minLeft) {
+      shift = minLeft - contentRect.left;
+    } else if (contentRect.right > maxRight) {
+      shift = maxRight - contentRect.right;
     }
 
     root.style.setProperty("--sito-ui-tooltip-shift-x", `${shift}px`);
@@ -75,7 +83,7 @@ export function Tooltip({
   const handleFocus = () => {
     if (!isFocusFromKeyboardNavigation()) return;
     setKeyboardFocus(true);
-    keepInViewport();
+    keepVisible();
   };
 
   const handleBlur = (event: FocusEvent<HTMLSpanElement>) => {
@@ -98,7 +106,7 @@ export function Tooltip({
       data-dismissed={dismissed || undefined}
       data-keyboard-focus={keyboardFocus || undefined}
       onKeyDown={handleKeyDown}
-      onPointerEnter={keepInViewport}
+      onPointerEnter={keepVisible}
       onFocusCapture={handleFocus}
       onPointerDown={() => setKeyboardFocus(false)}
       onPointerLeave={() => setDismissed(false)}

@@ -249,6 +249,10 @@ font size, motion, and the hotkey's surface, border, and radius
 tokens.
 The tooltip stacks above context menus using `--sito-ui-z-index-tooltip`.
 
+It stays inside the viewport and every ancestor that clips its overflow (a
+scrolling panel, for example): it shifts sideways, flips between `top` and
+`bottom`, and wraps to the width available there.
+
 ## Toast
 
 Wrap the app in `ToastProvider` once, then call `useToast()` anywhere below it:

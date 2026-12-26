@@ -1,10 +1,92 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import type { CSSProperties } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Button, IconButton, Tooltip } from "@/main";
 
+const setSize = (element: Element, size: Record<string, number>) => {
+  for (const [name, value] of Object.entries(size)) {
+    Object.defineProperty(element, name, { configurable: true, value });
+  }
+};
+
+const mockRect = (
+  element: Element,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+) => {
+  vi.spyOn(element, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(left, top, width, height),
+  );
+};
+
+/** Trigger near the top left corner of a 360x300 panel at (400, 200). */
+const renderInPanel = (
+  panelStyle: CSSProperties,
+  wrapperStyle?: CSSProperties,
+) => {
+  setSize(document.documentElement, { clientWidth: 1200, clientHeight: 800 });
+  render(
+    <div data-testid="panel" style={panelStyle}>
+      <div style={wrapperStyle}>
+        <Tooltip label="A long label">
+          <Button>i</Button>
+        </Tooltip>
+      </div>
+    </div>,
+  );
+  const panel = screen.getByTestId("panel");
+  const root = screen.getByRole("button").parentElement as HTMLElement;
+  const content = root.querySelector(".sito-ui-tooltip__content") as Element;
+
+  setSize(panel, { clientWidth: 360, clientHeight: 300 });
+  mockRect(panel, 400, 200, 360, 300);
+  mockRect(root, 410, 210, 20, 20);
+  mockRect(content, 320, 142, 200, 60);
+  fireEvent.pointerEnter(root);
+
+  return root;
+};
+
 describe("Tooltip", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, "clientWidth");
+    Reflect.deleteProperty(document.documentElement, "clientHeight");
+  });
+
+  it("shifts, flips and narrows to stay inside a clipping ancestor", () => {
+    const root = renderInPanel({ overflow: "auto" });
+
+    expect(root.style.getPropertyValue("--sito-ui-tooltip-shift-x")).toBe(
+      "88px",
+    );
+    expect(
+      root.style.getPropertyValue("--sito-ui-tooltip-available-width"),
+    ).toBe("344px");
+    expect(root).toHaveAttribute("data-side", "bottom");
+  });
+
+  it("uses only the viewport when no ancestor clips", () => {
+    const root = renderInPanel({});
+
+    expect(root.style.getPropertyValue("--sito-ui-tooltip-shift-x")).toBe(
+      "0px",
+    );
+    expect(root).toHaveAttribute("data-side", "top");
+  });
+
+  it("ignores a clipping ancestor that a fixed box escapes", () => {
+    const root = renderInPanel({ overflow: "auto" }, { position: "fixed" });
+
+    expect(root.style.getPropertyValue("--sito-ui-tooltip-shift-x")).toBe(
+      "0px",
+    );
+    expect(root).toHaveAttribute("data-side", "top");
+  });
+
   it("renders its label as decorative content around a trigger", () => {
     render(
       <Tooltip label="Next slide">
