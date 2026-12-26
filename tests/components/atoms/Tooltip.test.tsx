@@ -39,8 +39,9 @@ const renderInPanel = (
     </div>,
   );
   const panel = screen.getByTestId("panel");
-  const root = screen.getByRole("button").parentElement as HTMLElement;
-  const content = root.querySelector(".sito-ui-tooltip__content") as Element;
+  const root = screen.getByRole("button").parentElement;
+  const content = root?.querySelector(".sito-ui-tooltip__content");
+  if (!root || !content) throw new Error("Tooltip was not rendered");
 
   setSize(panel, { clientWidth: 360, clientHeight: 300 });
   mockRect(panel, 400, 200, 360, 300);
