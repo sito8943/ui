@@ -33,6 +33,8 @@ import {
   ContextMenuSubmenu,
   Dialog,
   DialogActions,
+  DIALOG_QUEUE_PRIORITY,
+  DialogQueueProvider,
   DIALOG_INITIAL_FOCUS,
   Icon,
   IconButton,
@@ -45,6 +47,7 @@ import {
   Tooltip,
   useContextMenu,
   useDialog,
+  useDialogQueueItem,
   useToast,
 } from "@sito/ui";
 ```
@@ -433,9 +436,36 @@ action:
 />
 ```
 
+## Dialog Queue
+
+Dialogs that open on their own (a version notice, a first-run prompt) can ask to
+show at the same time. Wrap the app in `DialogQueueProvider` and let
+`useDialogQueueItem` decide whose turn it is:
+
+```tsx
+const open = useDialogQueueItem(
+  "version-notice",
+  wantsToShow,
+  DIALOG_QUEUE_PRIORITY.HIGH,
+);
+
+<Dialog open={open} title="What's new" onClose={() => setWantsToShow(false)}>
+  Dialog content
+</Dialog>;
+```
+
+- Each id must be unique within the provider.
+- The visible dialog is never interrupted: it stays until `wantsToShow` is false
+  or its component unmounts.
+- The next one is the highest priority (`HIGH`, then `NORMAL`, the default), in
+  arrival order.
+- Dialogs opened by the user from another dialog, such as a confirm, do not need
+  the queue: they stack on top as usual.
+
 ## Scope
 
 This package only exposes generic primitives. It does not include dashboard
 workflows, forms, translations, icon packs, routing, storage, app providers,
-or data fetching. `ToastProvider` is the one provider, and it only holds the
-toast queue.
+or data fetching. The only providers are
+`ToastProvider` and the optional `DialogQueueProvider`, and they only hold
+their queues.

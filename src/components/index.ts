@@ -97,3 +97,11 @@ export type {
   ToastProviderProps,
 } from "./organisms/ToastProvider";
 export { ToastProvider } from "./organisms/ToastProvider";
+export type {
+  DialogQueuePriority,
+  DialogQueueProviderProps,
+} from "./organisms/DialogQueueProvider";
+export {
+  DIALOG_QUEUE_PRIORITY,
+  DialogQueueProvider,
+} from "./organisms/DialogQueueProvider";

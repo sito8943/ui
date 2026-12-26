@@ -25,6 +25,8 @@ packages.
   ContextMenuSeparator
   useContextMenu
   useDialog
+  DialogQueueProvider
+  useDialogQueueItem
   Tooltip
   Toast
   ToastProvider
@@ -80,7 +82,7 @@ Not allowed here:
 - Dashboard-specific workflows (`FormDialog`, `ConfirmationDialog`,
   `ImportDialog`, `ExportDialog`, `Page`, `Actions`, tables, filters).
 - App providers for mode, storage, routing, backend clients, or translations.
-  Exception: `ToastProvider` (see below).
+  Exceptions: `ToastProvider` and `DialogQueueProvider` (see section 4).
 - Domain models, service managers, API clients, localStorage wrappers, or data
   fetching.
 - Consumer-specific visual themes that cannot be overridden.
@@ -132,6 +134,10 @@ Examples:
   `useToast()` (#53). It holds only generic UI state (message, color, timer),
   no app copy or domain workflow, and no other primitive depends on it. The
   legacy `NotificationProvider` stays removed.
+- Exception: `DialogQueueProvider` owns the order of dialogs that open on their
+  own, so `useDialogQueueItem()` shows one at a time (#89). It is opt-in, holds
+  only ids, priorities and order, and `Dialog` does not depend on it. The visible
+  dialog is never preempted, so a confirm stacked over it stays valid.
 - Do not read or write `localStorage`, `sessionStorage`, cookies, URL state, or
   external stores from this package.
 
@@ -264,6 +270,7 @@ src/
         utils.ts
         constants.ts
         index.ts
+      DialogQueueProvider/
       ToastProvider/
         ToastProvider.tsx
         ToastContext.ts
@@ -277,6 +284,7 @@ src/
       useDialog.ts
       types.ts
       index.ts
+    useDialogQueueItem/
     useContextMenu/
     useToast/
   styles/
